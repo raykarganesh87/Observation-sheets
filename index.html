@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Material Testing Observation System</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+			/* Login Page Styles */
+		.login-container {
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			min-height: 100vh;
+		}
+
+		.login-card {
+			width: 100%;
+			max-width: 400px;
+			padding: 30px;
+			background: white;
+			border-radius: 10px;
+			box-shadow: 0 0 20px rgba(0,0,0,0.1);
+		}
+
+		.login-title {
+			text-align: center;
+			margin-bottom: 30px;
+			color: #0d6efd;
+		}
+
+		.login-form .form-control {
+			margin-bottom: 15px;
+		}
+
+		.login-btn {
+			width: 100%;
+			padding: 10px;
+			font-size: 1.1rem;
+			background: linear-gradient(to right, #0d6efd, #0b5ed7);
+			color: white;
+			border: none;
+			border-radius: 5px;
+			cursor: pointer;
+		}
+
+		.login-btn:hover {
+			background: linear-gradient(to right, #0b5ed7, #0a58ca);
+		}
+
+		.login-error {
+			color: #dc3545;
+			text-align: center;
+			margin: 15px 0;
+			display: none;
+		}
+
+		/* Main App Styles (hidden initially) */
+		.app-container {
+			display: none; /* Hidden until login */
+		}
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        .logo-container {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 15px 0;
+            border-bottom: 2px solid #e9ecef;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #0d6efd;
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 5px;
+            background: #e7f3ff;
+        }
+        .material-group {
+            margin-bottom: 25px;
+        }
+        .material-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #495057;
+            font-size: 1.1rem;
+        }
+        .btn-material {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            font-weight: 500;
+            border-radius: 8px;
+            background: linear-gradient(to right, #f8f9fa, #e9ecef);
+            border: 1px solid #ced4da;
+            text-align: left;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+        .btn-material:hover {
+            background: linear-gradient(to right, #e9ecef, #dee2e6);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .btn-material.active {
+            background: linear-gradient(to right, #0d6efd, #0b5ed7);
+            color: white;
+            border-color: #0a58ca;
+        }
+        .test-selection {
+            display: none;
+            background: #f9fafb;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+            margin-top: 20px;
+        }
+        .observation-sheet {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+        .test-header {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #0d6efd;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .observation-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        .observation-table th {
+            background-color: #e9ecef;
+            padding: 12px 15px;
+            text-align: center;
+            font-weight: 600;
+            border: 1px solid #dee2e6;
+        }
+        .observation-table td {
+            padding: 10px 15px;
+            text-align: center;
+            border: 1px solid #dee2e6;
+            height: 40px;
+        }
+        .signature-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px solid #dee2e6;
+        }
+        .signature {
+            font-weight: 500;
+        }
+        .signature-input {
+            border: none;
+            border-bottom: 1px solid #ced4da;
+            width: 200px;
+            padding: 5px 0;
+            margin-left: 10px;
+            background: transparent;
+        }
+        .btn-export {
+            background: linear-gradient(to right, #198754, #157347);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(25, 135, 84, 0.2);
+        }
+        .btn-export:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(25, 135, 84, 0.3);
+            background: linear-gradient(to right, #157347, #125d3a);
+        }
+        .hidden {
+            display: none;
+        }
+        .material-badge {
+            background: #e7f3ff;
+            color: #0d6efd;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-left: 10px;
+        }
+        .instructions {
+            background: #e7f3ff;
+            border-left: 4px solid #0d6efd;
+            padding: 15px;
+            border-radius: 0 5px 5px 0;
+            margin: 20px 0;
+        }
+        .test-checkbox-group {
+            max-height: 500px;
+            overflow-y: auto;
+            padding: 5px;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            background: white;
+        }
+        .test-checkbox {
+            padding: 8px 10px;
+            border-bottom: 1px solid #eee;
+            transition: background-color 0.2s;
+        }
+        .test-checkbox:hover {
+            background-color: #f8f9fa;
+        }
+        .test-checkbox:last-child {
+            border-bottom: none;
+        }
+        .test-checkbox input {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+        .test-checkbox label {
+            cursor: pointer;
+            font-weight: normal;
+            margin-bottom: 0;
+        }
+        .test-method {
+            font-size: 0.85rem;
+            color: #6c757d;
+            display: block;
+            margin-top: 3px;
+        }
+        .test-selection-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .test-controls {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+            margin-top: 20px;
+        }
+        .test-controls .row > div {
+            margin-bottom: 10px;
+		
+        }
+        .pdf-preview {
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            background: #f8f9fa;
+            margin-top: 20px;
+        }
+        .pdf-preview h5 {
+            margin-top: 0;
+            color: #495057;
+        }
+        .pdf-preview p {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        .test-count-badge {
+            background: #e7f3ff;
+            color: #0d6efd;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            margin-left: 5px;
+        }
+        .material-info {
+            background: #e9ecef;
+            padding: 8px 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+        .test-selection-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 15px;
+        }
+        @media print {
+            .no-print, .btn-export, .test-selection, .material-group {
+                display: none !important;
+            }
+            .container {
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            body {
+                background: white !important;
+            }
+            .observation-sheet {
+                page-break-after: always;
+                box-shadow: none !important;
+                border: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .signature-row {
+                border-top: 1px solid #000 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- Login Page -->
+<div class="login-container" id="login-page">
+    <div class="login-card">
+        <h2 class="login-title">Login</h2>
+        <form id="login-form" class="login-form">
+            <div class="mb-3">
+                <label for="username" class="form-label">Username</label>
+                <input type="text" class="form-control" id="username" required>
+            </div>
+            <div class="mb-3">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" class="form-control" id="password" required>
+            </div>
+            <div id="login-error" class="login-error">
+                Invalid username or password.
+            </div>
+            <button type="submit" class="login-btn">Login</button>
+        </form>
+    </div>
+</div>
+<!-- Main Application (Hidden until login) -->
+<div class="app-container" id="app-container">
+    <!-- Your entire original application code -->
+</div>
+
+  <div class="container">
+    <div class="logo-container">
+      <!-- Logo container for Base64 image -->
+      <div id="logo-image-container" style="margin-bottom: 10px; text-align: center;">
+        <img id="system-logo" src="data:image/png;base64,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" alt="Company Logo" style="max-height: 60px; max-width: 250px; align: left;">
+      </div>
+      <div class="logo">CIVILTECH INDIA PVT. LTD.</div>
+            <div class="text-muted">Material Testing Observation Sheet Generator</div>
+        </div>
+
+        <div class="instructions">
+            <strong>Instructions:</strong> 
+            <ol>
+                <li>Select a material group from the options below,Choose one or more tests from the available tests for that material.Enter the number of test samples needed for each test. Click "Generate Observation Sheets" to create all observation sheets. Fill in the observation data and use the "Export to PDF" button to generate a professional PDF report.</li>
+               
+            </ol>
+        </div>
+
+        <div id="material-selection">
+            <h2 class="mb-4">Select Material Group</h2>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="material-group">
+                        <div class="material-title">Building Material</div>
+                        <button class="btn btn-material" data-group="cement" data-material="Cement OPC/PPC/GGBS">
+                            Cement OPC / Cement PPC / GGBS
+                        </button>
+                        <button class="btn btn-material" data-group="flyash" data-material="Flyash">
+                            Flyash
+                        </button>
+						<button class="btn btn-material" data-group="lime" data-material="Building Lime">
+                            Building Lime
+                        </button>
+                        <button class="btn btn-material" data-group="admixture" data-material="Admixture">
+                            Admixture
+                        </button>
+                        <button class="btn btn-material" data-group="aggregate" data-material="Fine Aggregate/Coarse Aggregate/Sand">
+                            Fine Aggregate / Coarse Aggregate / Sand
+                        </button>
+                    </div>
+				</div>	
+				<div class="col-md-6">	
+                    <div class="material-group">
+                        <div class="material-title">Water</div>
+                        <button class="btn btn-material" data-group="drinkingwater" data-material="Drinking water">
+                            Drinking water
+                        </button>
+                        <button class="btn btn-material" data-group="constructionwater" data-material="Construction water">
+                            Construction water
+                        </button>
+                         <button class="btn btn-material" data-group="wastewater" data-material="Waste water">
+                            Waste water
+                        </button>
+                    </div>
+                </div>
+				<div class="col-md-6">	
+                    <div class="material-group">
+                        <div class="material-title">Other</div>
+                        <button class="btn btn-material" data-group="ferricalum" data-material="Ferric Alum">
+                            Ferric Alum
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="test-selection" class="test-selection">
+            <div class="test-selection-header">
+                <h3 class="test-selection-title">Select Tests for: <span id="selected-material" class="material-badge"></span></h3>
+                <button id="back-to-materials" class="btn btn-outline-secondary btn-sm">← Back to Materials</button>
+            </div>
+            
+            <div class="material-info">
+                Selected Material: <span id="material-name-full"></span>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-8">
+                    <label class="form-label fw-bold">Available Tests</label>
+                    <div class="test-checkbox-group" id="test-checkboxes">
+                        <!-- Checkboxes will be populated by JavaScript -->
+                    </div>
+                    <div class="form-text mt-2">
+                        <i class="bi bi-info-circle"></i> Check one or more tests to include in your observation sheets
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="test-controls">
+                        <div class="row">
+                            <div class="col-12">
+                                <label for="num-tests" class="form-label">Number of Tests per Sample</label>
+                                <input type="number" class="form-control" id="num-tests" min="1" max="10" value="1">
+                                <div class="form-text">How many samples for each test</div>
+                            </div>
+                            
+                            <div class="col-12 mt-3">
+                                <label class="form-label">Selected Tests</label>
+                                <div class="border rounded p-2 bg-white" id="selected-tests-count">
+                                    0 tests selected
+                                </div>
+                            </div>
+                            
+                            <div class="col-12 mt-3">
+                                <button id="generate-btn" class="btn btn-primary w-100 py-2">
+                                    <i class="bi bi-file-earmark-text"></i> Generate Observation Sheets
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="pdf-preview mt-4">
+                        <h5><i class="bi bi-file-earmark-pdf"></i> PDF Export</h5>
+                        <p>After generating observation sheets, click the "Export to PDF" button to create a professional report with company logo, material name, and page numbers.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="observation-container" class="hidden">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h3>Observation Sheets</h3>
+                    <div class="text-muted" id="material-info-header"></div>
+                </div>
+                <button id="export-pdf" class="btn btn-export">
+                    <i class="bi bi-file-earmark-pdf"></i> Export to PDF
+                </button>
+            </div>
+            
+            <div class="observation-sheets">
+                <!-- Observation sheets will be generated here -->
+            </div>
+            
+            <div class="text-center mt-4">
+                <button id="export-pdf-bottom" class="btn btn-export btn-lg px-5 py-3">
+                    <i class="bi bi-file-earmark-pdf"></i> Export All Observation Sheets to PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+			// Define 5 users
+		const users = [
+			{ username: ".", password: "." },
+			{ username: "Ganesh", password: "Ganesh123" },
+			{ username: "Rahul", password: "Rahul456" },
+			{ username: "Nikita", password: "Nikita789" },
+			{ username: "admin", password: "admin123" }
+		];
+
+		// Login Form Handler
+		document.getElementById('login-form').addEventListener('submit', function(e) {
+			e.preventDefault();
+			
+			const username = document.getElementById('username').value.trim();
+			const password = document.getElementById('password').value;
+			const errorDiv = document.getElementById('login-error');
+			
+			// Reset error message
+			errorDiv.style.display = 'none';
+			
+			// Check credentials
+			const user = users.find(u => u.username === username && u.password === password);
+			
+			if (user) {
+				// Hide login page, show app
+				document.getElementById('login-page').style.display = 'none';
+				document.getElementById('app-container').style.display = 'block';
+			} else {
+				// Show error message
+				errorDiv.style.display = 'block';
+			}
+		});
+        // Test data for each material group
+        const testsData = {
+            cement: [
+                {
+                    name: "Loss On Ignition",
+                    method: "IS 4032: 2019",
+                    headers: ["Date of Analysis", "Weight of Crucible (gm) A", "Weight of Crucible+ sample (B) ", "Weight of Crucible + sample after Ignition  in gm (C).", "LOI in % ={(B-C)x100/(B-A)}"]
+                },
+                {
+                    name: "Insoluble Residue",	
+                    method: "IS 4032: 2019",	
+                    headers: ["Date of Analysis", "Sample Taken in gm ( A)", "Weight of empty crucible gm ( B)", "Weight of Crucible +residue after ignition  (C)", "% of IR= {(C-B)x100/A}"]
+                },
+                {
+                    name: "Sulphuric Anhydride",	
+                    method: "IS 4032: 2019",	
+                    headers: ["Date of Analysis", "Sample Taken in gm ( A)", "Weight of empty crucible gm ( B)", "Weight of Crucible +residue after ignition  (C)", "% of SO3=  {(C-B)x34.3/A}"]
+                },
+                {
+                    name: "Silica",	
+                    method: "IS 4032: 2019",	
+                    headers: ["Date of Analysis", "Sample Taken in gm ( A)", "Weight of empty crucible gm ( B)", "Weight of Crucible +residue after ignition (C)", "Weight of impurities after ignition & HF treatment (D)", "% of Silica= {(C-D)x100/A}"]
+                },
+                {   name: "Ferric Oxide Fe2O3 ",	
+                    method: "IS 4032: 2019",	
+                    headers: ["Date of Analysis", "Sample Taken in gm ( W)", "Concentration of EDTA", "Volume Of EDTA Used (ml) (V)", "% of Fe2O3 = 0.7985xV/W"]
+                },
+{                   name: "Calcium Oxide",	
+                    method: "IS 4032: 2019",	
+                    headers: ["Date of Analysis", "Sample Taken in gm ( W)", "Weight of Empty Crucible (W2)", "Weight of Crucible after drying (W3)", "% of CaO = (W3-W2)x100/W1"]
+                },
+{                   name: "Magnesia",	
+                    method: "IS 4032: 2019",	
+                    headers: ["Date of Analysis", "Sample Taken in gm ( W)", "Weight of Empty Crucible (W2)", "Weight of Crucible after drying (W3)", "% of MgO = (W3-W2)x0.362x100/W1"]
+                },
+{                   name: "Combine Alumina + Ferric Oxide",	
+                    method: "IS 4032: 2019",	
+                    headers: ["Date of Analysis", "Sample Taken in gm ( A)", "Weight of empty crucible gm ( B)", "Weight of Crucible +residue after ignition  (C)", "% of Combine R2O3 =  {(C-B)X100/A}", "% of Al2O3 = %of R2O3-%Fe2O3"]
+                },
+{                   name: "Chloride",	
+                    method: "IS 4032: 2019",	
+                    headers: ["Date of Analysis", "Weight of sample (gm) W", "Normality of Ammonium Thiocyanate solution 0.025N (N)", "Volume of Silver nitrate added", "Ammonium thiocynate consumed by Sample C ml", "Ammonium thiocynate consumed by BLANK  B ml", "% Chloride = (B-C)X0.03546 X NX100/W"]
+                },
+{                   name: "Ratio of Alumina To Iron oxide",	
+                    method: "IS 4032: 2019",
+                    headers: ["Date of Analysis", "Ratio of Alumina To Iron oxide"]	
+               },
+{                   name: "Ratio of percentage of lime to percentage of Silica, alumina and iron oxide",	
+                    method: "IS 4032: 2019",	
+                    headers: ["Date of Analysis", "Ratio of percentage of lime to percentage of Silica, alumina and iron oxide"]
+                }
+            ],
+
+            flyash: [
+                {
+                    name: "Loss On Ignition",
+                    method: "IS 4032: 2019",
+                    headers: ["Date of Analysis", "Weight of Crucible (gm) A", "Weight of Crucible+ sample (B) ", "Weight of Crucible + sample after Ignition  in gm (C).", "LOI in % ={(B-C)x100/(B-A)}"]
+                },
+                {
+                    name: "Insoluble Residue",	
+                    method: "IS 4032: 2019",	
+                    headers: ["Date of Analysis", "Sample Taken in gm ( A)", "Weight of empty crucible gm ( B)", "Weight of Crucible +residue after ignition  (C)", "% of IR= {(C-B)x100/A}"]
+                },
+                {
+                    name: "Sulphuric Anhydride",	
+                    method: "IS 4032: 2019",	
+                    headers: ["Date of Analysis", "Sample Taken in gm ( A)", "Weight of empty crucible gm ( B)", "Weight of Crucible +residue after ignition  (C)", "% of SO3=  {(C-B)x34.3/A}"]
+                },
+                {
+                    name: "Silica",	
+                    method: "IS 4032: 2019",	
+                    headers: ["Date of Analysis", "Sample Taken in gm ( A)", "Weight of empty crucible gm ( B)", "Weight of Crucible +residue after ignition (C)", "Weight of impurities after ignition & HF treatment (D)", "% of Silica= {(C-D)x100/A}"]
+                },
+                {   name: "Ferric Oxide Fe2O3 ",	
+                    method: "IS 4032: 2019",	
+                    headers: ["Date of Analysis", "Sample Taken in gm ( W)", "Concentration of KMnO4 (0.04N)", "Volume Of Potassium permagnate Used (ml) (V)", "% of Fe2O3 = 0.07985xVxNx100/W"]
+                },
+{                   name: "Calcium Oxide",	
+                    method: "IS 4032: 2019",	
+                    headers: ["Date of Analysis", "Sample Taken in gm ( W)", "Weight of Empty Crucible (W2)", "Weight of Crucible after drying (W3)", "% of CaO = (W3-W2)x100/W1"]
+                },
+{                   name: "Magnesia",	
+                    method: "IS 4032: 2019",	
+                    headers: ["Date of Analysis", "Sample Taken in gm ( W)", "Weight of Empty Crucible (W2)", "Weight of Crucible after drying (W3)", "% of MgO = (W3-W2)x36.2/W1"]
+                },
+{                   name: "Combine Alumina + Ferric Oxide",	
+                    method: "IS 4032: 2019",	
+                    headers: ["Date of Analysis", "Sample Taken in gm ( A)", "Weight of empty crucible gm ( B)", "Weight of Crucible +residue after ignition  (C)", "% of Combine R2O3 =  {(C-B)X100/A}", "% of Al2O3 = %of R2O3-%Fe2O3"]
+                },
+{                   name: "Chloride",	
+                    method: "IS 4032: 2019",	
+                    headers: ["Date of Analysis", "Weight of sample (gm) W", "Normality of Ammonium Thiocyanate solution 0.025N (N)", "Volume of Silver nitrate added", "Ammonium thiocynate consumed by Sample C ml", "Ammonium thiocynate consumed by BLANK  B ml", "% Chloride = (B-C)X0.03546 X NX100/W"]
+                },
+{                   name: "Silica + Ferric oxide + Alumina",	
+                    method: "IS 4032: 2019",
+                    headers: ["Date of Analysis", "Silica + Ferric oxide + Alumina"]	
+               }
+
+            ],
+
+            lime: [
+                {
+                    name: "Free Moisture",
+                    method: "IS 1514: 2024",
+                    headers: ["Date", "Empty Dish weight", "Sample + dish weight", "After drying weight", "% Moisture"]
+                },
+				{
+                    name: "Insoluble Residue in dil. acid and alkali",
+                    method: "IS 6392 (Part 1): 2019",
+                    headers: ["Date", "Sample Taken in gm ( A)", "Weight of empty crucible gm ( B)", "Weight of Crucible +residue after ignition  (C)", "% of IR= {(C-B)*100/A}"]
+                },
+				{
+                    name: "Available Lime as CaO",
+                    method: "IS 1514: 2024",
+                    headers: ["Date", "M = mass in g of the material taken for the test", "V1 = volume in ml of standard sodium thiosulphate solution used in the blank", "V2 = volume in ml of standard sodium thiosulphate solution used with the material", "N = normality of standard sodium thiosulphate solution", "Available lime (as CaO)percent by mass =56.08 x (V1-V2) x N / M"]
+                },
+				{
+                    name: "Silica",
+                    method: "IS 6392 (Part 1): 2019",
+                    headers: ["Date", "Sample Taken in gm ( A)", "Weight of empty crucible gm ( B)", "Weight of Crucible +residue after ignition (C)", "Weight of impurities after ignition & HF treatment (D)", "% of Silica= {(C-D)*100/A}"]
+                },
+				{
+                    name: "Ferric Oxide",
+                    method: "IS 6392 (Part 1): 2019",
+                    headers: ["Date", "Sample Taken in gm ( W)", "Concentration of EDTA	Volume Of EDTA Used (ml) (V)", "% of Fe2O3 = 0.7985xV/W"]
+                },
+                {   name: "Combine Alumina + Ferric Oxide",	
+                    method: "IS 6392 (Part 1): 2019",	
+                    headers: ["Date of Analysis", "Sample Taken in gm ( A)", "Weight of empty crucible gm ( B)", "Weight of Crucible +residue after ignition  (C)", "% of Combine R2O3 =  {(C-B)X100/A}", "% of Al2O3 = %of R2O3-%Fe2O3"]
+                },
+				{
+                    name: "Alumina",
+                    method: "IS 6392 (Part 1): 2019",
+                    headers: ["Date	Sample Weight", "Empty Crucible Weight", "Crucible +Residue Weight", "Combined Ferric Oxide & Alumina", "Alumina%"]
+                },
+				{
+                    name: "Calcium Oxide",
+                    method: "IS 6392 (Part 1): 2019",
+                    headers: ["Date", "M = mass in g of the sample", "Weight of empty crucible gm ( B)", "Weight of Crucible +residue after ignition", "Calcium Oxide %"]
+                }, 
+				{
+                    name: "Magnesium Oxide",
+                    method: "IS 6392 (Part 1): 2019",
+                    headers: ["Date", "M = mass in g of the sample", "Weight of empty crucible gm ( B)", "Weight of Crucible +residue after ignition", "MgO=36.2 x Ignited Residue/Sample weight"]
+                },
+               
+            ],
+            admixture: [
+                
+                {   name: "pH",
+                    method: "IS 9103: 2018",
+                    headers: ["Date of Analysis.", "Temperature (°C)", "pH obtained"]
+                },
+                {   name: "Relative Density",
+                    method: "IS 9103: 2018",
+                    headers: ["Date of Analysis.", "Temperature (°C)", "Least Count of hydrometer", "Relative Density"]
+                },
+                {   name: "Dry Material Content",
+                    method: "IS 9103: 2018",
+                    headers: ["Date of Analysis", "Empty LOD Bottle + Sand weight in gm W1", "Sample + LOD Bottle with sand Weigt in gm W2", "Weight after drying in gm W3", "Dry material content %= (W3-W1)X100/(W2-W1)"]
+                },
+                {   name: "Ash Content",
+                    method: "IS 9103: 2018",
+                    headers: ["Date of Analysis", "Weight of Empty Crucible (gm) (W1)", "Weight of Empty Crucible + Sample Taken in gm (W2)", "Weight of crucible after ignition in gm W3", "Ash Content % = (W3-W1)X100/(W2-W1)"]
+                },
+                {   name: "Chloride",
+                    method: "IS 6925: 2018",
+                    headers: ["Date of Analysis", "Weight of sample W (gm)  ", "Volume of Silver nitrate added in ml", "Normality of Ammonium Thiocyanate solution 0.1N", "Ammonium thiocynate consumed by Blank B ml", "Ammonium thiocynate consumed by Sample C ml", "% Chloride = (B-C)X0.03546 X NX100/W"]
+                }
+
+            ],
+            aggregate: [
+                {
+                    name: "Soundness in Sodium Sulphate",
+                    method: "IS 2386 (Part 1): 1963",
+                    headers: ["Analysis Cycle No.", "Date of Analysis", "Passing", "Retained", "Sample Weight Before Test","Sample Weight After Test retained on Seive", "Percent of Loss"]
+                },
+                {
+                    name: "Soundness in Magnesium Sulphate",
+                    method: "IS 2386 (Part 1): 1963",
+                    headers: ["Analysis Cycle No.", "Date of Analysis", "Passing", "Retained", "Sample Weight Before Test","Sample Weight After Test retained on Seive", "Percent of Loss"]
+                },
+                {
+                    name: "Alkali Aggregate Reactivity-Reduction in Alkalinity",
+                    method: "IS 2386 Part-VII",
+                    headers: ["Date of Analysis", "Normality of 0.05N HCl", "Diluted Sample V1 in ml", "V2 Sample in ml", "V3 Blank in ml", "Reduction in alkalinity millimoles per litre"]
+                },
+				{
+                    name: "Alkali Aggregate Reactivity-Silica Released",
+                    method: "IS 2386 Part-VII",
+                    headers: ["Date of Analysis", "Sample details", "Empty Crucible weight (gm)", "Weight after ignition (gm)", "Residue weight (gm)", "Crucible weight after HF Treatment (gm)", "Weight of Silica", ".", "Silica content in  millimoles per litre=(W1-W2)*3330"]
+                },
+                {
+                    name: "Deleterious Material- Clay lumps",
+                    method: "IS 2386-2 :1963",
+                    headers: ["Date", "Size of Particles Making Up the Samples(mm)", "Weight of Sample Min (gm)", "Sample Wt taken (W)", "Size of sieve for Sieving Residue of Clay Lumps", "Weight of Sample After Removal of Clay Lump (R)", "Percentage of clay lumps =(W-R)x100/W"]
+                },
+				{
+                    name: "Deleterious Material- Light weight pieces(Coal & Lignite)",
+                    method: "IS 2386-2 :1963",
+                    headers: ["Date", "Maximum Size of Aggregate mm", "Minimum Weight of Sample in gm", "Weight of sample taken in W in gm", "Dry weight in g of decanted pieces(W1)", "Dry weight in g of portion of sample coarser than 300 micron IS Sieve (W2)", "Dry weight in g for portion of sample coarser than 4.75 mm IS Sieve.(W3)", "% of Light-weight pieces =W1x100/W2"]
+                },
+				{
+                    name: "Deleterious Material- Particles less than 75micron",
+                    method: "IS 2386-1",
+                    headers: ["Date", "Sieve Size mm", "Minimum Weight of Sample in gm", "Weight of sample taken in W in gm (B)", "Weight of Particles less than 75 micron in gm after Washing", "% of Particles less than 75 micron=(B-C)x100/B"]
+                },
+				{
+                    name: "Organic Impurities",
+                    method: "IS 2386-2 :1963",
+                    headers: ["Date & Time of Sample placed for Analysis", "Changes in Colour of liquid", "Organic Matter %"]
+                },
+				{
+                    name: "Deleterious Material-Shale",
+                    method: "",
+                    headers: ["Sample Taken", "Shale Observed in gm", "% Shale"]
+                }
+            ],
+            drinkingwater: [
+				{
+					name: "Colour",
+					method: "IS 3025 (Part 4): 2021",
+					headers: ["Date of analysis", "Colour observed in CU"]
+				},
+				{
+					name: "Odour",
+					method: "IS 3025 (Part 5): 2018",
+					headers: ["Date of analysis", "Rotten egg", "Burnt Sugar", "Soapy", "Fishy septic", "Aromatic", "Chlorinous", "Alcoholic", "Any other", "Aggreable/Not aggreable"]
+				},
+				{    
+					name: "Taste",
+					method: "IS 3025 (Part 7): 2022",
+					headers: ["Date of analysis", "Name of panel Member", "Original sample", "Dilution A (25 ml of original sample diluted to 200 ml)", "Dilution B (25 ml of dilution A diluted to 200 ml)", "Dilution C (25 ml of dilution B diluted to 200 ml)"]
+				},
+				{
+					name: "Electrical Conductivity",
+					method: "IS 3025 (Part 14):2013",
+					headers: ["Date of analysis", "Electrical Conductivity observed in µS/cm2"]
+				},
+                {
+					name: "pH",
+					method: "IS 3025 (Part 11) /ISO 10523: 2008:2022",
+					headers: ["Date of Analysis", "Volume Of water","pH"]
+				},
+                {
+					 name: "Turbidity",
+					 method: "IS 3025 (Part 10):2023",
+					 headers: ["Date of analysis", "Volume Of water", "Turbidity in NTU"]
+				},
+				{
+					name: "Chloride",
+					method: "IS 3025 (Part 32):2019",
+					headers: ["Date of analysis", "Sample Volume V3 (ml)", "Vol. of AgNO3 by Sample V1 (ml)", "Vol. of AgNO3 by Distilled Water V2 ml", "Normality Of Silver Nitrate(0.0141 N)", "Chloride Content (mg/l) = ((V1-V2) X N X 35450)/ V3"]
+				},
+				{
+					name: "Total Alkalinity",
+					method: "APHA 24th Edn., 2320 Alk: 2023",
+					headers: ["Date of Analysis", "Sample Volume V3 (ml)", "Vol. in ml of H2SO4 consumed by Sample (V1)", "Vol. in ml of H2SO4 consumed by blank(V2)", "Normality of H2SO4 (0.02N)", "Total Alkalinity in mg/Lit = ((V1-V2) X N X 50 X 1000)/ V3"]
+				},
+				{
+					 name: "Total Hardness",
+					 method: "IS 3025 (Part 21):2023",
+					 headers: ["Date of Analysis", "Sample Volume (ml) (V3)", "Vol. in ml of EDTA used by Sample (V1)", "Vol. in ml of EDTA used by Blank (V2)", "Normality Of EDTA (0.01M)", "Total Hardness in mg/Lit = [(V1-V2) X N X 100 X 1000]/ V3"]
+				},
+				{
+					name: "Calcium Hardness as CaCO3",
+					method: "APHA 3500 Ca B 24th Edition: 2023",
+					headers: ["Date of Analysis", "Sample Volume (ml) (V3)", "Vol. in ml of EDTA used by Sample (V1)", "Vol. in ml of EDTA used by Blank(V2)", "Normality Of EDTA (0.01M)", "Calcium Hardness as CaCO3 in mg/Lit = ((V1-V2) X N X 100 X 1000)/ V3"]
+				},
+                {	
+					name: "Magnesium Hardness",
+					method: "APHA 3500 Mg B 24th Edition: 2023",
+					headers: ["Date of Analysis", "Total Hardness in mg/Lit (A)", "Calcium Hardness (B) in mg /Lit", "Magnesium Hardness in mg/Lit=A-B"]
+				},
+				{
+					name: "Calcium",
+					method: "APHA 3500 Ca B 24th Edition: 2023",
+					headers: ["Date of Analysis", "Sample Volume (ml) (V3)", "Vol. in ml of EDTA used by Sample (V1)", "Vol. in ml of EDTA used by Blank(V2)", "Normality Of EDTA (0.01M)", "Calcium in mg/Lit = ((V1-V2) X N X 40.08 X 1000)/ V3"]
+				},
+				{
+					name: "Magnesium",
+					method: "APHA 24th Edn. Mg: 2023",
+					headers: ["Date of Analysis", "Total Hardness in mg/Lit (A)", "Calcium Hardness (B) in mg /Lit", "Magnesium Hardness in mg/Lit =A-B"]
+				},
+				{
+					name: "Residual Chlorine",
+					method: "APHA 24th Edn., 4500 Cl: 2023",
+					headers: ["Date of Analysis", "Sample Volume (ml) (V3)", "Vol. in ml of Na2S2O3 used by Sample (V1)", "Vol. in ml of Na2S2O3 used by blank (V2)", "Normality of Na2S2O3 (0.1N)", "Residual Chlorine mg/Lit = (V1±V2) X N X 35450/ V3"]
+				},	
+				{
+					name: "Total Dissolved solids",
+					method: "IS 3025 (Part 16):2023",
+					headers: ["Date of analysis", "Sample Volume V (ml)", "Weight of empty evaporating dish gm (A)", "Evapor. Dish+ + Residue (after drying 180°C) gm (B)", "TDS (mg/l) = (B-A) x 1000 x 1000 /V"]
+				},
+				{
+					name: "Oil & Grease",
+					method: "IS 3025 (Part 39):2021",
+					headers: ["Date of Analysis", "Sample Volume (ml) (V1)", "Empty weight of round bottom Flask (W1) gm", "Weight of round bottom Flask + Oil Residue(W2) gm", "Oil & Grease in mg/Lit =(W2-W1)X1000 X1000/V1"]
+				},				
+				{
+					name: "Chemical Oxygen Demand",
+					method: "IS 3025 (Part 58):2023",
+					headers: ["Date of Analysis", "Sample taken V0 ml", "Burrette Reading For blank V1 (ml)", "Burrette Reading for Sample V2 (ml)", "Normality of Ferrous Ammonium Sulphate (N)", "COD mg/Lit= (V1-V2) X N X 8000/V0"]
+				},
+				{
+					name: "Biochemical Oxygen Demand",
+					method: "IS 3025 (Part 44):2023",
+					headers: ["Date of Analysis", "Initial DO of Sample (D1)", "Initial DO of Blank (B1)", "Final DO of Sample  (D2)", "Final DO of Blank (B2)", "% Dilution of Sample", "Sample Volume ml"," Diluted to ml", "Seed In ml","BOD in mg/L"]
+				},
+				{
+					name: "Fluoride",
+					method: "APHA 24th Edn. 4500 F: 2023",
+					headers: ["Date of Analysis","Sample Volume V (ml)", "Volume of SPANDS added in ml", "Absorbance of the Sample (570nm)", "µg of Fluoride from Std.Graph(A)", "Final diluted volume of Sample in ml (B)", "Volume of diluted sample used for colour development (C) in ml", "Fluoride content in mg/Lit = AXB/VXC"]
+				},
+				{
+					name: "Iron",
+					method: "APHA 24th Edn. 3500 Fe: 2023",
+					headers: ["Date of Analysis", "Sample Volume V (ml)", "Dilution if any", "Volume of Phenanthrolin added in ml", "Absorbance of the Sample (510nm)", "µg of Iron from Std. Graph(A)", "mg of Iron/Lit = A/V"]
+				},
+				{
+					name: "Nitrate",
+					method: "IS 3025 (Part 34); Sec1: 2023",
+					headers: ["Date of Analysis", "Sample Volume V (ml)", "Dilution if any", "Volume of Volume of Antimony reagent added in ml", "Volume of Volume of Chromotropic Acid reagent added in ml", "Absorbance of the Sample (410 nm)", "µg of Nitrate from  Std. Graph(A)", "mg of Nitrate/Lit = A/V"]
+				},
+				{
+					name: "Phosphate",
+					method: "APHA 24th Edn. P 4500 : 2023",
+					headers: ["Date of Analysis", "Sample Volume V (ml)", "Dilution if any", "Volume of ammonium molybdate reagent added in ml", "Volume of Stannous Chloride reagent added in ml", "Absorbance of the Sample (690nm)", "mg of Phoshate from  Std. Graph(A)", "mg of Phosphate/Lit = AX1000/V"]
+				},
+				{
+					name: "Silica",
+					method: "APHA 24th Edn. 4500 SiO2: 2023",
+					headers: ["Date of Analysis", "Sample Volume V (ml)", "Dilution if any", "Volume of Volume of Ammonium molybdate reagent added in ml", "Volume of Oxalic Acid reagent added in ml", "Absorbance of the Sample (610 nm)", "µg of Silica from  Std. Graph(A)", "mg of Silica/Lit = A/V"]
+				},
+				{
+					name: "Sulphate",
+					method: "IS 3025 (Part 24);Sec.1: 2022",
+					headers: ["Date of Analysis", "Sample Volume V (ml)", "Dilution if any", "Volume of buffer added in ml", "Absorbance of the Sample at 420nm", "Sulphate in sample from standard curve in mg/Lit"]
+				},
+            ],
+            ferricalum: [
+                {
+                    name: "Slaking Test",
+                    method: "IS 712: 1984",
+                    headers: ["S.No.", "Time (min)", "Volume Increase (%)", "Standard Requirement", "Result"]
+                },
+                {
+                    name: "Chemical Composition",
+                    method: "IS 6933: 1990",
+                    headers: ["S.No.", "Parameter", "Result (%)", "Standard Requirement", "Result"]
+                },
+                {
+                    name: "Soundness Test",
+                    method: "IS 712: 1984",
+                    headers: ["S.No.", "Initial Reading (mm)", "Final Reading (mm)", "Expansion (mm)", "Permissible Limit", "Result"]
+                }
+            ],
+            wastewater: [
+				{
+					name: "Colour",
+					method: "APHA 2120 B 24th Edition: 2023",
+					headers: ["Date of analysis", "Colour observed in CU"]
+				},
+				{
+					name: "Odour",
+					method: "IS 3025 (Part 5): 2018",
+					headers: ["Date of analysis", "Rotten egg", "Burnt Sugar", "Soapy", "Fishy septic", "Aromatic", "Chlorinous", "Alcoholic", "Any other", "Aggreable/Not aggreable"]
+				},
+				{
+					name: "Electrical Conductivity",
+					method: "IS 3025 (Part 14):2013",
+					headers: ["Date of analysis", "Electrical Conductivity observed in µS/cm2"]
+				},
+				{
+					name: "pH",
+					method: "IS 3025 (Part 11) /ISO 10523: 2008:2022",
+					headers: ["Date of Analysis", "Volume Of water","pH"]
+				},
+				{
+					 name: "Turbidity",
+					 method: "APHA 2130 B 24th Edition: 2023",
+					 headers: ["Date of analysis", "Volume Of water", "Turbidity in NTU"]
+				},
+				{
+					name: "Temperature ",
+					method: "APHA 2550 B 24th Edition: 2023",
+					headers: ["Date of Analysis", "Temperature(°C)"]
+				},
+				{
+					name: "Chemical Oxygen Demand",
+					method: "IS 3025 (Part 58):2023",
+					headers: ["Date of Analysis", "Sample taken V0 ml", "Burrette Reading For blank V1 (ml)", "Burrette Reading for Sample V2 (ml)", "Normality of Ferrous Ammonium Sulphate (N)", "COD mg/Lit= (V1-V2) X N X 8000/V0"]
+				},
+				{
+					name: "Dissolved Oxygen",
+					method: "IS 3025 (Part 44):2023",
+					headers: ["Date of Analysis", "Initial DO of Sample (D1)", "Initial DO of Blank (B1)"]
+				},	
+				{
+					name: "Biochemical Oxygen Demand",
+					method: "IS 3025 (Part 44):2023",
+					headers: ["Date of Analysis", "Initial DO of Sample (D1)", "Initial DO of Blank (B1)", "Final DO of Sample  (D2)", "Final DO of Blank (B2)", "% Dilution of Sample", "Sample Volume ml"," Diluted to ml", "Seed In ml","BOD in mg/L"]
+				},	
+				{
+					name: "Chloride",
+					method: "IS 3025 (Part 32):2019",
+					headers: ["Date of analysis", "Sample Volume V3 (ml)", "Vol. of AgNO3 by Sample V1 (ml)", "Vol. of AgNO3 by Distilled Water V2 ml", "Normality Of Silver Nitrate(0.0141 N)", "Chloride Content (mg/l) = ((V1-V2) X N X 35450)/ V3"]
+				},
+				{
+					 name: "Total Hardness",
+					 method: "APHA 2340 C 24th Edition: 2023",
+					 headers: ["Date of Analysis", "Sample Volume (ml) (V3)", "Vol. in ml of EDTA used by Sample (V1)", "Vol. in ml of EDTA used by Blank (V2)", "Normality Of EDTA (0.01M)", "Total Hardness in mg/Lit = [(V1-V2) X N X 100 X 1000]/ V3"]
+				},
+                {
+					name: "Calcium Hardness as CaCO3",
+					method: "APHA 3500 Ca B 24th Edition: 2023",
+					headers: ["Date of Analysis", "Sample Volume (ml) (V3)", "Vol. in ml of EDTA used by Sample (V1)", "Vol. in ml of EDTA used by Blank(V2)", "Normality Of EDTA (0.01M)", "Calcium Hardness as CaCO3 in mg/Lit = ((V1-V2) X N X 100 X 1000)/ V3"]
+				},	
+                {	
+					name: "Magnesium Hardness",
+					method: "APHA 3500 Mg B 24th Edition: 2023",
+					headers: ["Date of Analysis", "Total Hardness in mg/Lit (A)", "Calcium Hardness (B) in mg /Lit", "Magnesium Hardness in mg/Lit=A-B"]
+				},
+				{
+					name: "Calcium",
+					method: "APHA 3500 Ca B 24th Edition: 2023",
+					headers: ["Date of Analysis", "Sample Volume (ml) (V3)", "Vol. in ml of EDTA used by Sample (V1)", "Vol. in ml of EDTA used by Blank(V2)", "Normality Of EDTA (0.01M)", "Calcium in mg/Lit = ((V1-V2) X N X 40.08 X 1000)/ V3"]
+				},
+                {
+					name: "Magnesium",
+					method: "APHA 24th Edn. Mg: 2023",
+					headers: ["Date of Analysis", "Total Hardness in mg/Lit (A)", "Calcium Hardness (B) in mg /Lit", "Magnesium Hardness in mg/Lit =A-B"]
+				},				
+				{	
+					name: "Acidity",
+					method: "IS 3025 (Part 22):2024",
+					headers: ["Date of Analysis", "Sample Volume V3 (ml)", "Vol. in ml of NAOH consumed by Sample (V1)", "Vol. in ml of NAOH consumed by blank (V2)", "Normality of NAOH (0.02N)", "Total Alkalinity in mg/Lit = ((V1-V2) X N X 50 X 1000)/ V3"]
+				},
+				{
+					name: "Total Alkalinity",
+					method: "APHA 2320 B 24th Edition: 2023",
+					headers: ["Date of Analysis", "Sample Volume V3 (ml)", "Vol. in ml of H2SO4 consumed by Sample (V1)", "Vol. in ml of H2SO4 consumed by blank(V2)", "Normality of H2SO4 (0.02N)", "Total Alkalinity in mg/Lit = ((V1-V2) X N X 50 X 1000)/ V3"]
+				},
+				{
+					name: "Ammoniacal Nitrogen",
+					method: "APHA 4500 NH3 C 24th Edition: 2023",
+					headers: ["Date of Analysis", "Sample Volume V3 (ml)", "Vol. in ml of H2SO4 consumed by Sample (V1)", "Vol. in ml of H2SO4 consumed by blank(V2)", "Normality of H2SO4 (0.02N)", "Ammoniacal Nitrogen in mg/Lit = ((V1-V2) X 280/ V3"]
+				},	
+				{
+					name: "Residual Chlorine",
+					method: "APHA 24th Edn., 4500 Cl: 2023",
+					headers: ["Date of Analysis", "Sample Volume (ml) (V3)", "Vol. in ml of Na2S2O3 used by Sample (V1)", "Vol. in ml of Na2S2O3 used by blank (V2)", "Normality of Na2S2O3 (0.1N)", "Residual Chlorine mg/Lit = (V1±V2) X N X 35450/ V3"]
+				},
+				{
+					name: "Sulphide",
+					method: "APHA 4500 Ss F 24th Edition: 2023",
+					headers: ["Date of Analysis", "Sample Volume in ml (V)", "ml of Iodine Solution (A)", "Normality of iodine solution (B) (0.025N)", "ml of Sodium Thiosulphate (C)", "Normality of sodium thiosulphate (D) (0.025N)", "Sulphide content (S2-) in mg/lit =[(AXB)-(CXD)]X16000/V"]
+				},
+				{
+					name: "Sulphite",
+					method: "APHA 4500 SO3 B 24th Edition: 2023",
+					headers: ["Date of Analysis", "Sample Volume in ml (V)", "ml of KI-KIO3 Titrant consumed for Sample (A)", "ml of KI-KIO3 Titrant consumed for Blank (B)", "Molarity of KI-KIO3 Solution N (0.002083M)", "Sulphite content (SO3-2) in mg/lit =(A-B) X M X 6 X 40000/V"]
+				},
+				{	
+					name: "Total Solid",
+					method: "APHA 2540 B 24th Edition: 2023",
+					headers: ["Date of Analysis", "Sample Volume V (ml)", "Weight of empty evaporating dish (gm) (A)", "Evaporarting  Dish + Residue (after drying at 179 to 181 °C 1 Hour) in gm (B)", "Total Solid (mg/l) = (B-A) x 1000 x 1000 /V"]
+				},	
+				{	
+					name: "Total Suspended Solids",
+					method: "APHA 2540 D 24th Edition: 2023",
+					headers: ["Date of Analysis", "Sample Volume (ml) V", "Weight of Whatman Filter Paper 542 in gm (A)", "Weight of filter paper after drying at 105°Cfor 1 hours (B)", "TSS mg/Lit = (B-A) X 1000 X 1000/V"]
+				},
+				{	
+					name: "Fixed Residue",
+					method: "IS 3025 (Part 18):2022",
+					headers: ["Date of Analysis", "Sample Volume V (ml)", "Weight of empty evaporating dish gm(A)", "Evaporarting  Dish + Residue (after drying at 550 °C 1 Hour) in gm (C)", "Inorganic Solid (mg/l) = (C-A) x 1000 x 1000 /V"]
+				},
+				{
+					name: "Total Dissolved solids",
+					method: "APHA 2540 C 24th Edition: 2023",
+					headers: ["Date of analysis", "Sample Volume V (ml)", "Weight of empty evaporating dish gm (A)", "Evapor. Dish+ + Residue (after drying 180°C) gm (B)", "TDS (mg/l) = (B-A) x 1000 x 1000 /V"]
+				},				
+				{	
+					name: "Volatile Residue",
+					method: "IS 3025 (Part 18):2022",
+					headers: ["Date of Analysis", "Total Solid mg/Lit (A)", "Inorganic Residue mg/Lit (B)", "Organic Residue in mg/Lit =A-B"]
+				},	
+				{
+					name: "Oil & Grease",
+					method: "IS 3025 (Part 39):2021",
+					headers: ["Date of Analysis", "Sample Volume (ml) (V1)", "Empty weight of round bottom Flask (W1) gm", "Weight of round bottom Flask + Oil Residue(W2) gm", "Oil & Grease in mg/Lit =(W2-W1)X1000 X1000/V1"]
+				},
+				{
+					name: "Fluoride",
+					method: "APHA 24th Edn. 4500 F: 2023",
+					headers: ["Date of Analysis","Sample Volume V (ml)", "Volume of SPANDS added in ml", "Absorbance of the Sample (570nm)", "µg of Fluoride from Std.Graph(A)", "Final diluted volume of Sample in ml (B)", "Volume of diluted sample used for colour development (C) in ml", "Fluoride content in mg/Lit = AXB/VXC"]
+				},
+				{
+					name: "Iron",
+					method: "APHA 24th Edn. 3500 Fe: 2023",
+					headers: ["Date of Analysis", "Sample Volume V (ml)", "Dilution if any", "Volume of Phenanthrolin added in ml", "Absorbance of the Sample (510nm)", "µg of Iron from Std. Graph(A)", "mg of Iron/Lit = A/V"]
+				},
+				{
+					name: "Nitrate",
+					method: "IS 3025 (Part 34); Sec1: 2023",
+					headers: ["Date of Analysis", "Sample Volume V (ml)", "Dilution if any", "Volume of Volume of Antimony reagent added in ml", "Volume of Volume of Chromotropic Acid reagent added in ml", "Absorbance of the Sample (410 nm)", "µg of Nitrate from  Std. Graph(A)", "mg of Nitrate/Lit = A/V"]
+				},
+				{
+					name: "Phosphate",
+					method: "APHA 24th Edn. P 4500 : 2023",
+					headers: ["Date of Analysis", "Sample Volume V (ml)", "Dilution if any", "Volume of ammonium molybdate reagent added in ml", "Volume of Stannous Chloride reagent added in ml", "Absorbance of the Sample (690nm)", "mg of Phoshate from  Std. Graph(A)", "mg of Phosphate/Lit = AX1000/V"]
+				},
+				{
+					name: "Silica",
+					method: "APHA 24th Edn. 4500 SiO2: 2023",
+					headers: ["Date of Analysis", "Sample Volume V (ml)", "Dilution if any", "Volume of Volume of Ammonium molybdate reagent added in ml", "Volume of Oxalic Acid reagent added in ml", "Absorbance of the Sample (610 nm)", "µg of Silica from  Std. Graph(A)", "mg of Silica/Lit = A/V"]
+				},
+				{
+					name: "Sulphate",
+					method: "APHA 4500 SO4 E 24th Edition: 2019",
+					headers: ["Date of Analysis", "Sample Volume V (ml)", "Dilution if any", "Volume of buffer added in ml", "Absorbance of the Sample at 420nm", "Sulphate in sample from standard curve in mg/Lit"]
+				},
+				{
+					name: "Boron",
+					method: "IS 3025 (Part 57):2021",
+					headers: ["Date of Analysis	Sample Volume (V) (ml)", "Dilution if any (D)", "Volume of Colour reagent added in ml", "Absorbance of the Sample (540 nm)", "Mass of boron std taken in µg (B)", "mg of Boron/Lit =B X D/V"]
+				},	
+				{
+					name: "Bromide",
+					method: "APHA 4500 Br.B24th Edition: 2023",
+					headers: ["Date of Analysis	Sample Volume (V) (ml)", "Dilution if any (D)", "Volume of Chloramine-T solution added in ml", "Absorbance of the Sample (590 nm) (A)", "mg of Bromide/Lit. from  Std. Graph"]
+				},
+				{
+					name: "Bromide",
+					method: "APHA 4500 Br.B24th Edition: 2023",
+					headers: ["Date of Analysis	Sample Volume (V) (ml)", "Dilution if any (D)", "Volume of Chloramine-T solution added in ml", "Absorbance of the Sample (590 nm) (A)", "mg of Bromide/Lit. from  Std. Graph"]
+				},	
+				{
+					name: "Hexa Chromium",
+					method: "IS 3025 (Part 52):2003",
+					headers: ["Date of Analysis", "Sample Volume (ml) (V)", "Dilution if any", "Volume of Diphenyl carbazide solution added in ml", "Absorbance of the Sample (540 nm)", "µg Cromium observed from the Std. Graph (A)", "mg of Cromium/Lit.= A/V"]
+				},
+				{
+					name: "Nitrite",
+					method: "APHA 3500 NO3 B 24th Edition: 2023",
+					headers: ["Date of Analysis", "Sample Volume (ml) (V)", "Dilution if any", "Volume of Colour reagent added in ml", "Absorbance of the Sample (543 nm)", " µg of Nitrite from  Std. Graph(A)", "mg of Nitrite/Lit = A/V"]
+				},	
+				{
+					name: "Phenol",
+					method: "APHA 5530 D 24th Edition: 2023",
+					headers: ["Date of Analysis", "Sample Volume (ml) (V)", "Dilution if any", "Volume of 4 amino antipyrine solution added in ml", "Absorbance of the Sample (500 nm)", "mg Phenol observed from the Std. Graph (A)", "mg Phenol/Lit. =(AX1000)/V"]
+				},
+				{
+					name: "Potassium",
+					method: "APHA 3500 K 24th Edition: 2023",
+					headers: ["Date of Analysis", "Sample Qty (V) (ml)", "Dilution Ratio (D)=(V+ml Water)/V", "mg of Potassium/Lit in a diluted portion (Sample reading on Flame photometer) (N)", "mg of potassium/Lit.=N X D"]
+				},	
+				{
+					name: "Sodium",
+					method: "APHA 3500 Na B 24th Edition: 2023",
+					headers: ["Date of Analysis", "Sample Qty (V) (ml)", "Dilution Ratio (D)=(V+ml Water)/V", "mg of Potassium/Lit in a diluted portion (Sample reading on Flame photometer) (N)", "mg of sodium/Lit.=N X D"]
+				},		
+				{
+					name: "Sodium Absorption Ratio",
+					method: "IS 11624: 2019",
+					headers: ["Date of Analysis", "Calcium in mg/lit.(Ca)", "Sodium in mg/lit.(Na)", "Magnesium in mg /Lit (Mg)","Sodium Absorption Ration in mg/lit =Na/[(Ca+Mg)/2]^(1/2) "]
+				},		
+            ],	
+            constructionwater: [
+                {
+					name: "Chloride",
+ 					method: "IS 3025 (Part 32):2019",
+                    headers: ["Date of Analysis", "Sample Volume V3 (ml)", "Vol. of AgNO3 by Sample V1 (ml)", "Vol.of AgNO3 by Distilled Water V2 ml", "Normality Of Silver Nitrate(0.0141N)", "Chloride Content (mg/l)=((V1-V2) X N X 35450)/ V3"]
+                },
+				{	
+					
+					name: "Total Solid",
+					method: "IS 3025 (Part 18):2022",
+					headers: ["Date of Analysis", "Sample Volume V (ml)", "Weight of empty evaporating dish (gm) (A)", "Evaporarting  Dish + Residue (after drying at 179 to 181 °C 1 Hour) in gm (B)", "Total Solid (mg/l) = (B-A) x 1000 x 1000 /V"]
+				},	
+				{	
+					
+					name: "Inorganic Matter",
+					method: "IS 3025 (Part 18):2022",
+					headers: ["Date of Analysis", "Sample Volume V (ml)", "Weight of empty evaporating dish gm(A)", "Evaporarting  Dish + Residue (after drying at 550 °C 1 Hour) in gm (C)", "Inorganic Solid (mg/l) = (C-A) x 1000 x 1000 /V"]
+				},	
+				{	
+					
+					name: "Organic Matter",
+					method: "IS 3025 (Part 18):2022",
+					headers: ["Date of Analysis", "Total Solid mg/Lit (A)", "Inorganic Residue mg/Lit (B)", "Organic Residue in mg/Lit =A-B"]
+				},	
+				{	
+					
+					name: "pH",
+					method: "IS 3025 (Part 11)/ ISO 10523-2008:2022",
+					headers: ["Date of Analysis", "Volume Of water", "PH Value"]
+				},	
+				{	
+					
+					name: "Sulphate as SO4",
+					method: "IS 3025 (Part 24);Sec.1: 2022",
+					headers: ["Date of Analysis", "Sample Volume V (ml)", "Dilution if any", "Volume of buffer added in ml", "Absorbance of the Sample at 420nm", "concentration mg /lit", "Sulphate in sample from standard curve in mg/Lit"]
+				},	
+				{	
+					
+					name: "Total Suspended Solids",
+					method: "IS 3025 (Part 17):2022",
+					headers: ["Date of Analysis", "Sample Volume (ml) V", "Weight of Whatman Filter Paper 542 in gm (A)", "Weight of filter paper after drying at 105°Cfor 1 hours (B)", "TSS mg/Lit = (B-A) X 1000 X 1000/V"]
+				},	
+				{	
+					
+					name: "Volume of 0.02N H2SO4 required to neutralize 100ml sample of water using mixed indicator ml",
+					method: "IS3025(Part 23):2023",
+					headers: ["Date of Analysis", "Sample Volume V3 (ml)", "Vol. in ml of H2SO4  consumed by Sample (V1)", "Vol. in ml of H2SO4 consumed by blank (V2)", "Normality of H2SO4 (0.02N)", "Total Alkalinity in mg/Lit = ((V1-V2) X N X 50 X 1000)/ V3"]
+				},	
+				{	
+					
+					name: "Volume of 0.02N NaOH required to neutralize100ml sample of water using phenolphthalein indicator ml",
+					method: "IS3025(Part 22)",
+					headers: ["Date of Analysis", "Sample Volume V3 (ml)", "Vol. in ml of NAOH consumed by Sample (V1)", "Vol. in ml of NAOH consumed by blank (V2)", "Normality of NAOH (0.02N)", "Total Alkalinity in mg/Lit = ((V1-V2) X N X 50 X 1000)/ V3"]
+				}				
+				
+            ],			
+        };
+
+        // DOM elements
+        const materialSelection = document.getElementById('material-selection');
+        const testSelection = document.getElementById('test-selection');
+        const observationContainer = document.getElementById('observation-container');
+        const testCheckboxes = document.getElementById('test-checkboxes');
+        const selectedMaterial = document.getElementById('selected-material');
+        const materialNameFull = document.getElementById('material-name-full');
+        const generateBtn = document.getElementById('generate-btn');
+        const exportPdfBtn = document.getElementById('export-pdf');
+        const exportPdfBottomBtn = document.getElementById('export-pdf-bottom');
+        const numTestsInput = document.getElementById('num-tests');
+        const selectedTestsCount = document.getElementById('selected-tests-count');
+        const backToMaterialsBtn = document.getElementById('back-to-materials');
+        const materialInfoHeader = document.getElementById('material-info-header');
+
+        // Current material context
+        let currentMaterialGroup = '';
+        let currentMaterialName = '';
+
+        // Material group buttons event listeners
+        document.querySelectorAll('.btn-material').forEach(button => {
+            button.addEventListener('click', function() {
+                // Set active state
+                document.querySelectorAll('.btn-material').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                this.classList.add('active');
+                
+                currentMaterialGroup = this.dataset.group;
+                currentMaterialName = this.dataset.material;
+                selectedMaterial.textContent = currentMaterialName;
+                materialNameFull.textContent = currentMaterialName;
+                
+                // Populate test checkboxes
+                populateTestCheckboxes();
+                
+                // Show test selection
+                materialSelection.style.display = 'none';
+                testSelection.style.display = 'block';
+            });
+        });
+
+        // Back to materials button
+        backToMaterialsBtn.addEventListener('click', function() {
+            testSelection.style.display = 'none';
+            materialSelection.style.display = 'block';
+        });
+
+        // Populate test checkboxes based on selected material group
+        function populateTestCheckboxes() {
+            testCheckboxes.innerHTML = '';
+            const tests = testsData[currentMaterialGroup];
+            
+            tests.forEach((test, index) => {
+                const checkboxDiv = document.createElement('div');
+                checkboxDiv.className = 'test-checkbox';
+                
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.className = 'test-checkbox-input';
+                checkbox.id = `test-${index}`;
+                checkbox.value = index;
+                
+                const label = document.createElement('label');
+                label.htmlFor = `test-${index}`;
+                
+                const testName = document.createElement('span');
+                testName.textContent = test.name;
+                
+                const testMethod = document.createElement('span');
+                testMethod.className = 'test-method';
+                testMethod.textContent = test.method;
+                
+                label.appendChild(testName);
+                label.appendChild(testMethod);
+                
+                checkboxDiv.appendChild(checkbox);
+                checkboxDiv.appendChild(label);
+                testCheckboxes.appendChild(checkboxDiv);
+            });
+            
+            // Add event listeners to checkboxes
+            document.querySelectorAll('.test-checkbox-input').forEach(checkbox => {
+                checkbox.addEventListener('change', updateSelectedTestsCount);
+            });
+            
+            // Initialize count
+            updateSelectedTestsCount();
+        }
+
+        // Update the count of selected tests
+        function updateSelectedTestsCount() {
+            const checkedCount = document.querySelectorAll('.test-checkbox-input:checked').length;
+            selectedTestsCount.textContent = `${checkedCount} test${checkedCount !== 1 ? 's' : ''} selected`;
+        }
+
+        // Generate observation sheets
+        generateBtn.addEventListener('click', function() {
+            const selectedTests = [];
+            const checkboxes = document.querySelectorAll('.test-checkbox-input:checked');
+            
+            checkboxes.forEach(checkbox => {
+                const testIndex = parseInt(checkbox.value);
+                selectedTests.push(testsData[currentMaterialGroup][testIndex]);
+            });
+            
+            if (selectedTests.length === 0) {
+                alert('Please select at least one test.');
+                return;
+            }
+            
+            const numTestsPerSample = parseInt(numTestsInput.value) || 1;
+            const container = document.querySelector('#observation-container .observation-sheets');
+            
+            // Clear previous sheets
+            container.innerHTML = '';
+            
+            // Generate observation sheets for each selected test
+            let sheetNumber = 1;
+            let sheetsHTML = '';
+            
+            selectedTests.forEach(test => {
+                for (let i = 0; i < numTestsPerSample; i++) {
+                    sheetsHTML += generateObservationSheet(sheetNumber, test, currentMaterialName);
+                    sheetNumber++;
+                }
+            });
+            
+            container.innerHTML = sheetsHTML;
+            
+            // Update material info in header
+            materialInfoHeader.innerHTML = `<span class="material-badge">${currentMaterialName}</span> | ${selectedTests.length} test${selectedTests.length !== 1 ? 's' : ''} | ${numTestsPerSample} sample${numTestsPerSample !== 1 ? 's' : ''} per test`;
+            
+            // Show observation container
+            observationContainer.classList.remove('hidden');
+            testSelection.style.display = 'none';
+        });
+
+        // Generate a single observation sheet
+		function generateObservationSheet(sheetNumber, test, materialName) {
+			const headersHTML = test.headers.map(header => `<th>${header}</th>`).join('');
+			const blankRowHTML = test.headers.map(() => `<td>&nbsp;</td>`).join('');
+			
+			// Determine number of rows based on test type
+			let rowsHTML = '';
+			const numRows = test.name === "Taste" ? 8 : 
+						   test.name.includes("Soundness in Sodium Sulphate") ? 6 :
+						   test.name.includes("Soundness in Magnesium Sulphate") ? 6 :
+						   test.name.includes("Alkali Aggregate Reactivity-Silica Released") ? 2 : 1;
+			for (let i = 0; i < numRows; i++) {
+			  rowsHTML += `<tr>${blankRowHTML}</tr>`;
+			}
+		
+			
+			return `
+			<div class="observation-sheet" id="sheet-${sheetNumber}">
+				<div class="test-header">
+					${test.name} <small class="text-muted">(${test.method})</small>
+					<span class="material-badge">${materialName}</span>
+				</div>
+				<table class="observation-table">
+					<thead>
+						<tr>${headersHTML}</tr>
+					</thead>
+					<tbody>
+						${rowsHTML}
+					</tbody>
+				</table>
+				<div class="signature-row">
+					<div class="signature">
+						Tested by: <input type="text" class="signature-input" placeholder="Chemist Sign">
+					</div>
+					<div class="signature">
+						Reviewed by: <input type="text" class="signature-input" placeholder="Head Chemist sign">
+					</div>
+				</div>
+			</div>
+			`;
+		}
+
+      // PDF Export functionality - WITH JOB INFORMATION TABLE
+function exportToPDF() {
+    const sheets = document.querySelectorAll('.observation-sheet');
+    if (sheets.length === 0) {
+        alert('No observation sheets to export!');
+        return;
+    }
+    
+    // Show processing message
+    const processingMsg = document.createElement('div');
+    processingMsg.id = 'processing-message';
+    processingMsg.style.position = 'fixed';
+    processingMsg.style.top = '20px';
+    processingMsg.style.left = '50%';
+    processingMsg.style.transform = 'translateX(-50%)';
+    processingMsg.style.backgroundColor = '#0d6efd';
+    processingMsg.style.color = 'white';
+    processingMsg.style.padding = '10px 20px';
+    processingMsg.style.borderRadius = '5px';
+    processingMsg.style.boxShadow = '0 2px 10px rgba(0,0,0,0.2)';
+    processingMsg.textContent = 'Generating PDF with job information...';
+    document.body.appendChild(processingMsg);
+    
+    try {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({
+            orientation: 'portrait',
+            unit: 'mm',
+            format: 'a4'
+        });
+        
+        // Compact layout constants
+        const MARGIN = 10;
+        const LOGO_WIDTH = 48;  // Width of logo in mm
+        const LOGO_HEIGHT = 14; // Height of logo in mm
+        const LOGO_X = MARGIN;  // X position of logo
+        const LOGO_Y = MARGIN + 3; // Y position of logo
+        const HEADER_CONTENT_X = MARGIN + LOGO_WIDTH + 5; // Start content after logo with 5mm gap
+        const PAGE_WIDTH = doc.internal.pageSize.width;
+        const PAGE_HEIGHT = doc.internal.pageSize.height;
+        const AVAILABLE_WIDTH = PAGE_WIDTH - (MARGIN * 2) - LOGO_WIDTH;
+        const FOOTER_HEIGHT = 15;
+        const HEADER_HEIGHT = 30;
+        const AVAILABLE_HEIGHT = PAGE_HEIGHT - (MARGIN * 2) - FOOTER_HEIGHT - HEADER_HEIGHT;
+        
+        // Track current Y position on page
+        let yPos = MARGIN;
+        
+        // Add header to first page
+        addHeaderWithLogo(doc, currentMaterialName, MARGIN, LOGO_WIDTH, LOGO_HEIGHT);
+        yPos += HEADER_HEIGHT;
+        
+        // === ADD JOB INFORMATION TABLE HERE ===
+        // Create job info table
+        const jobInfoHeaders = ["Job No.", "Job Assign to", "Date of receipt", "Date of Performance", "Date of completion"];
+        const jobInfoData = [
+            jobInfoHeaders,
+            ["", "", "", "", ""]  // One blank row as requested
+        ];
+        
+        // Check if there's enough space on the current page
+        const jobTableHeight = 6 + (jobInfoHeaders.length > 0 ? 6 : 0) + (6 * 1); // Header row + 1 data row
+        if (yPos + jobTableHeight > AVAILABLE_HEIGHT + MARGIN + HEADER_HEIGHT) {
+            addCompactFooter(doc, 0, sheets.length, MARGIN, FOOTER_HEIGHT);
+            doc.addPage();
+            addHeaderWithLogo(doc, currentMaterialName, MARGIN, LOGO_WIDTH, LOGO_HEIGHT);
+            yPos = MARGIN + HEADER_HEIGHT;
+        }
+        
+        // Add job info table title
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        doc.text("Job Information", MARGIN, yPos);
+        yPos += 6; // Space after title
+        
+        // Add job info table
+        doc.autoTable({
+            head: [jobInfoHeaders],
+            body: jobInfoData.slice(1),
+            startY: yPos,
+            margin: { left: MARGIN, right: MARGIN },
+            styles: { 
+                fontSize: 8,
+                cellPadding: 1,
+                minCellHeight: 6,
+                fillColor: false,
+                textColor: 0,
+                lineColor: [0, 0, 0],
+                lineWidth: 0.15
+            },
+            headStyles: { 
+                fillColor: false,
+                textColor: 0,
+                fontStyle: 'bold',
+                lineColor: [0, 0, 0],
+                lineWidth: 0.15
+            },
+            columnStyles: {
+                0: { cellWidth: 'auto' },
+                1: { cellWidth: 'auto' },
+                2: { cellWidth: 'auto' },
+                3: { cellWidth: 'auto' },
+                4: { cellWidth: 'auto' }
+            },
+            theme: 'grid',
+            didDrawPage: function(data) {
+                yPos = data.cursor.y + 5;
+            }
+        });
+        
+        // Add space after job info table
+        yPos += 10;
+        // === END JOB INFORMATION TABLE ===
+        
+        // Process each observation sheet
+        let sheetCount = 0;
+        
+        sheets.forEach(sheet => {
+            sheetCount++;
+            
+            // Extract data from the sheet
+            const testHeaderElement = sheet.querySelector('.test-header');
+            // Clone and remove material badge to get clean test name
+            const testHeaderClone = testHeaderElement.cloneNode(true);
+            const materialBadge = testHeaderClone.querySelector('.material-badge');
+            if (materialBadge) materialBadge.remove();
+            const testName = testHeaderClone.textContent.trim();
+            
+            const table = sheet.querySelector('.observation-table');
+            const headers = Array.from(table.querySelectorAll('thead th')).map(th => th.textContent);
+            const signatures = {
+                testedBy: sheet.querySelector('.signature-input[placeholder="Chemist Sign"]')?.value || '',
+                reviewedBy: sheet.querySelector('.signature-input[placeholder="Authorized by"]')?.value || ''
+            };
+            
+            // Calculate space needed
+            const titleHeight = 6;
+            const tableHeight = 6 + (headers.length > 0 ? 6 : 0) + (6 * 1);
+            const signatureHeight = 12;
+            const totalHeight = titleHeight + tableHeight + signatureHeight;
+            
+            // Check if we need a new page
+            if (yPos + totalHeight > AVAILABLE_HEIGHT + MARGIN + HEADER_HEIGHT) {
+                addCompactFooter(doc, sheetCount, sheets.length, MARGIN, FOOTER_HEIGHT);
+                doc.addPage();
+                addHeaderWithLogo(doc, currentMaterialName, MARGIN, LOGO_WIDTH, LOGO_HEIGHT);
+                // Re-add job info table on new pages if needed
+                yPos = MARGIN + HEADER_HEIGHT;
+            }
+            
+            // Add test title (clean version without material name)
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(10);
+            doc.setTextColor(0, 0, 0);
+            doc.text(testName, MARGIN, yPos);
+            yPos += titleHeight;
+            
+            // Add table using autoTable
+			const tableData = [headers];
+			
+			// For Soundness in Sodium Sulphate test, add 6 blank rows
+			if (testName.includes("Soundness in Sodium Sulphate")) {
+			  for (let i = 0; i < 6; i++) {
+				tableData.push(Array(headers.length).fill(""));
+			  }
+			}
+			// For Soundness in Magnesium Sulphate test, add 6 blank rows
+			else if (testName.includes("Soundness in Magnesium Sulphate")) {
+			  for (let i = 0; i < 6; i++) {
+				tableData.push(Array(headers.length).fill(""));
+			  }
+			}
+			// For Soundness in Alkali Aggregate Reactivity-Silica Released test, add 2 blank rows
+			if (testName.includes("Alkali Aggregate Reactivity-Silica Released")) {
+			  for (let i = 0; i < 2; i++) {
+				tableData.push(Array(headers.length).fill(""));
+			  }
+			 } 
+			// For Taste test, add 10 blank rows instead of 1
+			else if (testName.includes("Taste")) {
+			  for (let i = 0; i < 8; i++) {
+				tableData.push(Array(headers.length).fill(""));
+			  }
+			}
+			else {
+			  tableData.push(Array(headers.length).fill(""));
+			}
+            
+            doc.autoTable({
+                head: [headers],
+                body: tableData.slice(1),
+                startY: yPos,
+                margin: { left: MARGIN, right: MARGIN },
+                styles: { 
+                    fontSize: 8,
+                    cellPadding: 1,
+                    minCellHeight: 6,
+                    fillColor: false,
+                    textColor: 0,
+                    lineColor: [0, 0, 0],
+                    lineWidth: 0.15
+                },
+                headStyles: { 
+                    fillColor: false,
+                    textColor: 0,
+                    fontStyle: 'bold',
+                    lineColor: [0, 0, 0],
+                    lineWidth: 0.15
+                },
+                columnStyles: {
+                    0: { cellWidth: 'auto' },
+                    1: { cellWidth: 'auto' },
+                    2: { cellWidth: 'auto' },
+                    3: { cellWidth: 'auto' },
+                    4: { cellWidth: 'auto' },
+                    5: { cellWidth: 'auto' }
+                },
+                theme: 'grid',
+                didDrawPage: function(data) {
+                    yPos = data.cursor.y + 2;
+                }
+            });
+            
+            // Add signatures
+            yPos += 4;
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(9);
+            
+            const signatureText = `Tested by: ${signatures.testedBy || '____________'}`;
+            const reviewedText = `Reviewed by: ${signatures.reviewedBy || '____________'}`;
+            
+            doc.text(signatureText, MARGIN, yPos);
+            doc.text(reviewedText, PAGE_WIDTH - MARGIN, yPos, { align: 'right' });
+            
+            yPos += signatureHeight - 4;
+            
+            // Add minimal divider between sheets (except last one)
+            if (sheetCount < sheets.length) {
+                yPos += 2;
+                doc.setDrawColor(200, 200, 200);
+                doc.setLineWidth(0.1);
+                doc.line(MARGIN, yPos, PAGE_WIDTH - MARGIN, yPos);
+                yPos += 3;
+            }
+        });
+        
+        // Add final footer
+        addCompactFooter(doc, sheetCount, sheets.length, MARGIN, FOOTER_HEIGHT);
+        
+        // Save the PDF
+        doc.save(`Material_Test_${currentMaterialName.replace(/\//g, '_')}.pdf`);
+        
+        // Remove processing message
+        document.getElementById('processing-message').remove();
+        
+        // Show success message
+        const successMsg = document.createElement('div');
+        successMsg.style.position = 'fixed';
+        successMsg.style.top = '20px';
+        successMsg.style.left = '50%';
+        successMsg.style.transform = 'translateX(-50%)';
+        successMsg.style.backgroundColor = '#198754';
+        successMsg.style.color = 'white';
+        successMsg.style.padding = '10px 20px';
+        successMsg.style.borderRadius = '5px';
+        successMsg.style.boxShadow = '0 2px 10px rgba(0,0,0,0.2)';
+        successMsg.textContent = 'PDF with job information generated successfully!';
+        document.body.appendChild(successMsg);
+        
+        setTimeout(() => {
+            if (successMsg.parentNode) successMsg.remove();
+        }, 3000);
+        
+    } catch (error) {
+        console.error('Error generating PDF:', error);
+        document.getElementById('processing-message').remove();
+        alert('Error generating PDF. Please try again. Check console for details.');
+    }
+}
+
+// Helper function for header with logo
+function addHeaderWithLogo(doc, materialName, margin, logoWidth, logoHeight) {
+    const PAGE_WIDTH = doc.internal.pageSize.width;
+    
+    // Add logo to header (using base64 encoding)
+    const logoBase64 = "data:image/png;base64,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";
+    
+    // Add the logo image
+    doc.addImage(logoBase64, 'SVG', margin, margin + 3, logoWidth, logoHeight);
+    
+    // Report title (centered)
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(14);
+    doc.setTextColor(0, 0, 0);
+    doc.text("Test Observations Sheet", PAGE_WIDTH/2, margin + 12, { align: 'center' });
+    
+    // Material info
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.text(`Material: ${materialName}`, PAGE_WIDTH/2, margin + 18, { align: 'center' });
+    
+    // Compact divider
+    doc.setDrawColor(0, 0, 0);
+    doc.setLineWidth(0.3);
+    doc.line(margin, margin + 24, PAGE_WIDTH - margin, margin + 24);
+}
+
+// Helper function for compact footer
+function addCompactFooter(doc, currentCount, totalCount, margin, footerHeight) {
+    const PAGE_WIDTH = doc.internal.pageSize.width;
+    const PAGE_HEIGHT = doc.internal.pageSize.height;
+    
+    // Compact divider
+    doc.setDrawColor(150, 150, 150);
+    doc.setLineWidth(0.2);
+    doc.line(margin, PAGE_HEIGHT - footerHeight + 3, PAGE_WIDTH - margin, PAGE_HEIGHT - footerHeight + 3);
+    
+    // Compact footer text
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.setTextColor(80, 80, 80);
+    
+    const dateStr = new Date().toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+    });
+    
+    doc.text(`Job No:`, margin, PAGE_HEIGHT - 5);
+    doc.text(`Page: ${doc.internal.getNumberOfPages()}`, PAGE_WIDTH - margin, PAGE_HEIGHT - 5, { align: 'right' });
+    
+}
+        // Attach export functions to buttons
+        exportPdfBtn.addEventListener('click', exportToPDF);
+        exportPdfBottomBtn.addEventListener('click', exportToPDF);
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set default values
+            numTestsInput.value = 1;
+        });
+    </script>
+</body>
+</html>
